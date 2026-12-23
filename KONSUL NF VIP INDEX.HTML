@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Konsul NF VIP — Nurul Fikri</title>
+  <style>
+    :root {
+      --nf-blue: #1d4ed8; --nf-blue-dark: #0b1f4b; --nf-blue-mid: #1e3a8a; --nf-accent: #06b6d4;
+      --nf-blue-soft: #eef4ff; --nf-gold: #f59e0b; --nf-gold-bright: #fbbf24; --nf-gold-dark: #b45309;
+      --nf-gold-soft: #fffbeb; --nf-bg: #eef3fb;
+      --nf-bg-grad: radial-gradient(circle at 12% 8%, rgba(29, 78, 216, 0.14), transparent 36%),
+                    radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.14), transparent 34%),
+                    radial-gradient(circle at 50% 100%, rgba(245, 158, 11, 0.12), transparent 42%);
+      --nf-card: rgba(255, 255, 255, 0.94); --nf-border: #dbe5f4; --nf-text: #0f172a;
+      --nf-muted: #556987; --nf-ok: #059669; --nf-ok-soft: #ecfdf5; --nf-swasta: #7c3aed;
+      --nf-swasta-soft: #f3e8ff; --nf-warn: #dc2626;
+      --hero-grad: linear-gradient(125deg, #07132e 0%, #0f2f73 45%, #155e75 100%);
+    }
+    body[data-theme="emerald"] {
+      --nf-blue: #047857; --nf-blue-dark: #062e26; --nf-blue-mid: #065f46; --nf-accent: #14b8a6;
+      --nf-blue-soft: #ecfdf5; --nf-gold: #eab308; --nf-gold-bright: #facc15; --nf-gold-dark: #a16207;
+      --nf-gold-soft: #fefce8; --nf-bg: #eaf5f1;
+      --hero-grad: linear-gradient(125deg, #052620 0%, #065f46 52%, #0f766e 100%);
+    }
+    body[data-theme="neon"] {
+      --nf-blue: #6366f1; --nf-blue-dark: #1e1b4b; --nf-blue-mid: #312e81; --nf-accent: #ec4899;
+      --nf-blue-soft: #eef2ff; --nf-gold: #38bdf8; --nf-gold-bright: #7dd3fc; --nf-gold-dark: #0284c7;
+      --nf-gold-soft: #f0f9ff; --nf-bg: #f1f0ff;
+      --hero-grad: linear-gradient(125deg, #17133b 0%, #3730a3 50%, #9d174d 100%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif; background-color: var(--nf-bg);
+      background-image: var(--nf-bg-grad); background-attachment: fixed;
+      color: var(--nf-text); margin: 0; padding: 18px;
+    }
+    .wrap { max-width: 1260px; margin: 0 auto; }
+    .hero {
+      position: relative; overflow: hidden; background: var(--hero-grad); color: #fff;
+      border-radius: 18px; padding: 22px 24px; margin-bottom: 16px;
+      border: 1px solid rgba(255,255,255,0.18); border-bottom: 4px solid var(--nf-gold-bright);
+      box-shadow: 0 16px 36px rgba(11,31,75,0.22);
+    }
+    .hero-top { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+    .badge-vip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(90deg, var(--nf-gold-bright), #fde68a); color: #0b1f4b;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.7px; padding: 4px 11px;
+      border-radius: 999px; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .hero h1 { margin: 0 0 4px; font-size: 24px; }
+    .status-pill {
+      position: relative; z-index: 1; margin-top: 12px; font-size: 13px; padding: 9px 14px;
+      border-radius: 10px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+    }
+    .sync-tag {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; background: rgba(16,185,129,0.22); border: 1px solid rgba(110,231,183,0.5);
+    }
+    .sync-tag.offline { background: rgba(245,158,11,0.25); border-color: rgba(253,230,138,0.6); }
+    .theme-bar { display: inline-flex; gap: 4px; background: rgba(7,19,46,0.45); padding: 4px; border-radius: 10px; }
+    .theme-btn { background: transparent; color: rgba(255,255,255,0.82); padding: 6px 10px; font-size: 12px; border-radius: 7px; box-shadow: none; }
+    .theme-btn.active { background: #fff; color: var(--nf-blue-dark); }
+    .card {
+      background: var(--nf-card); border: 1px solid var(--nf-border); border-radius: 15px;
+      padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(15,34,61,0.06);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 155px; position: relative; }
+    label { font-size: 12px; font-weight: 700; color: var(--nf-blue-mid); }
+    input, select, button {
+      padding: 9px 12px; border-radius: 9px; border: 1px solid #c6d5ea;
+      font-size: 14px; background: #fff; color: var(--nf-text); width: 100%;
+    }
+    .combo { position: relative; width: 100%; }
+    .combo-input { padding-right: 30px; }
+    .combo-arrow { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--nf-muted); pointer-events: none; }
+    .combo-menu {
+      display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 240px;
+      overflow-y: auto; background: #fff; border: 1px solid var(--nf-blue); border-radius: 10px; z-index: 60;
+    }
+    .combo.open .combo-menu { display: block; }
+    .combo-item { padding: 8px 12px; font-size: 13px; cursor: pointer; border-bottom: 1px solid #eef3f9; }
+    .combo-item:hover, .combo-item.active { background: var(--nf-blue-soft); font-weight: 700; }
+    .combo-empty { padding: 9px 12px; font-size: 12px; color: var(--nf-muted); }
+    button {
+      background: linear-gradient(135deg, var(--nf-blue), var(--nf-blue-mid)); color: #fff; border: none;
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      white-space: nowrap; width: auto;
+    }
+    button.gold { background: linear-gradient(135deg, var(--nf-gold-bright), var(--nf-gold)); color: #0f172a; }
+    button.sec { background: var(--nf-blue-soft); color: var(--nf-blue-dark); border: 1px solid #c5d5eb; }
+    button.warn { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
+    button.sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .guru-btn { background: var(--nf-blue-soft); color: var(--nf-blue-dark); border: 1px dashed rgba(29,78,216,0.35); padding: 4px 8px; border-radius: 8px; white-space: normal; }
+    .guru-hint { font-size: 11px; color: var(--nf-gold-dark); margin-left: 5px; }
+    .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { border-top: 4px solid var(--nf-blue); }
+    .kpi-label { font-size: 11px; font-weight: 800; color: var(--nf-muted); text-transform: uppercase; }
+    .kpi-val { font-size: 28px; font-weight: 900; color: var(--nf-blue-dark); margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--nf-muted); margin-top: 2px; }
+    h2 { margin: 0 0 12px; font-size: 16px; color: var(--nf-blue-dark); display: flex; align-items: center; gap: 9px; }
+    h2::before { content: ""; width: 6px; height: 18px; border-radius: 99px; background: linear-gradient(180deg, var(--nf-gold-bright), var(--nf-blue)); }
+    .table-wrap { width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid var(--nf-border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+    th, td { border-bottom: 1px solid #e7eef8; padding: 10px 9px; text-align: left; }
+    th { background: var(--nf-blue-soft); color: var(--nf-blue-dark); font-size: 11px; text-transform: uppercase; }
+    .pill-ok, .pill-wait { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .pill-ok { background: var(--nf-ok-soft); color: var(--nf-ok); border: 1px solid #a7f3d0; }
+    .pill-wait { background: var(--nf-gold-soft); color: #92400e; border: 1px solid #fde68a; }
+    .pill-teach { background: var(--nf-blue-soft); color: var(--nf-blue-dark); border: 1px solid #bfd3f2; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .pill-teach.swasta { background: var(--nf-swasta-soft); color: var(--nf-swasta); border-color: #d8b4fe; }
+    .sub-kelas { display: inline-block; margin-left: 6px; background: #eff6ff; color: var(--nf-blue-mid); border: 1px solid #bae6fd; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(7,19,46,0.58); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 480px; background: #fff; border-radius: 16px; padding: 20px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  </style>
+</head>
+<body data-theme="royal">
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <span class="badge-vip">✦ Bimbel Nurul Fikri • NF VIP</span>
+          <h1>Dashboard Konsultasi NF VIP</h1>
+        </div>
+        <div class="row" style="flex-wrap:wrap; align-items:center;">
+          <div class="theme-bar">
+            <button type="button" class="theme-btn active" data-theme="royal">Royal VIP</button>
+            <button type="button" class="theme-btn" data-theme="emerald">Emerald</button>
+            <button type="button" class="theme-btn" data-theme="neon">Neon</button>
+          </div>
+          <button id="btnSync" type="button" class="sec">Sync Sekarang</button>
+          <button id="btnCsv" type="button" class="gold">Export CSV</button>
+          <button id="btnReset" type="button" class="warn">Hapus Semua</button>
+        </div>
+      </div>
+      <div class="status-pill">
+        <span id="statusBox">Memuat data...</span>
+        <span id="syncBadge" class="sync-tag offline">Menghubungkan...</span>
+      </div>
+    </div>
+
+    <div class="grid4">
+      <div class="card kpi"><div class="kpi-label">Total Sesi (All-Time)</div><div id="kpiAll" class="kpi-val">0</div></div>
+      <div class="card kpi"><div class="kpi-label">Sesi (Filter Aktif)</div><div id="kpiFilter" class="kpi-val">0</div><div id="kpiFilterNote" class="kpi-sub">Semua filter</div></div>
+      <div class="card kpi"><div class="kpi-label">Pengajar Aktif</div><div id="kpiGuru" class="kpi-val">0</div></div>
+      <div class="card kpi"><div class="kpi-label">Sudah Input (Filter)</div><div id="kpiDone" class="kpi-val">0</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Input Konsul Baru</h2>
+      <form id="formKonsul" class="row">
+        <div class="field" style="flex:1.7 1 260px;"><label>Nama Siswa</label><div class="combo" id="comboNama"><input class="combo-input" type="text" placeholder="Ketik atau pilih nama siswa..." autocomplete="off"><span class="combo-arrow">▾</span><div class="combo-menu"></div></div><input type="hidden" id="fNama"></div>
+        <div class="field"><label>Mata Pelajaran</label><div class="combo" id="comboMapel"><input class="combo-input" type="text" placeholder="Ketik atau pilih mapel..." autocomplete="off"><span class="combo-arrow">▾</span><div class="combo-menu"></div></div><input type="hidden" id="fMapel"></div>
+        <div class="field" style="flex:1.7 1 270px;"><label>Nama Pengajar</label><div class="combo" id="comboGuru"><input class="combo-input" type="text" placeholder="Ketik nama atau kode..." autocomplete="off"><span class="combo-arrow">▾</span><div class="combo-menu"></div></div><input type="hidden" id="fGuru"></div>
+        <div class="field" style="max-width:165px;"><label>Status Mengajar</label><div class="combo" id="comboStatusMengajar"><input class="combo-input" type="text" autocomplete="off"><span class="combo-arrow">▾</span><div class="combo-menu"></div></div><input type="hidden" id="fStatusMengajar"></div>
+        <div class="field" style="max-width:155px;"><label>Tanggal</label><input id="fTgl" type="date" required></div>
+        <div class="field" style="max-width:145px;"><label>Hari (Otomatis)</label><div class="combo" id="comboHari"><input class="combo-input" type="text" autocomplete="off"><span class="combo-arrow">▾</span><div class="combo-menu"></div></div><input type="hidden" id="fHari"></div>
+        <div class="field" style="max-width:125px;"><label>Jam</label><input id="fJam" type="time" required></div>
+        <div class="field" style="max-width:165px;"><label>Status</label><div class="combo" id="comboStatus"><input class="combo-input" type="text" autocomplete="off"><span class="combo-arrow">▾</span><div class="combo-menu"></div></div><input type="hidden" id="fStatus"></div>
+        <div class="field" style="flex:0 0 auto;"><button type="submit">Simpan ke Dashboard</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <h2 style="margin:0;">Rekap Pengajar</h2>
+        <div class="row">
+          <select id="monthFilter" style="width:auto;"><option value="ALL">Semua Bulan</option></select>
+          <select id="teacherFilter" style="width:auto; max-width:290px;"><option value="ALL">Semua Pengajar</option></select>
+          <select id="teachingStatusFilter" style="width:auto;"><option value="ALL">Semua Status Mengajar</option><option value="Negeri">Negeri</option><option value="Swasta">Swasta</option></select>
+          <select id="statusFilter" style="width:auto;"><option value="ALL">Semua Status</option><option value="sudah input">sudah input</option><option value="belum input">belum input</option></select>
+          <button id="btnClearFilter" type="button" class="sec">Reset Filter</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Nama Pengajar</th><th>Negeri</th><th>Swasta</th><th>Sudah Input</th><th>Belum Input</th><th>Filter Aktif</th><th>Total Keseluruhan</th></tr></thead><tbody id="rekapBody"></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <h2 style="margin:0;">Daftar Sesi</h2>
+        <input id="searchBox" style="max-width:380px;" placeholder="Cari nama siswa / kelas / mapel / pengajar...">
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Hari</th><th>Jam</th><th>Nama Siswa & Kelas</th><th>Mata Pelajaran</th><th>Nama Pengajar (Klik)</th><th>Status Mengajar (Klik)</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="detailBody"></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="modalGuru" class="modal-backdrop">
+    <div class="modal-card">
+      <h2>Ganti Pengajar Sesi</h2>
+      <p id="modalGuruInfo" style="font-size:13px; color:var(--nf-muted);"></p>
+      <div class="field"><label>Pengajar Pengganti</label><div class="combo" id="comboModalGuru"><input class="combo-input" type="text" autocomplete="off"><span class="combo-arrow">▾</span><div class="combo-menu"></div></div><input type="hidden" id="fModalGuru"></div>
+      <div class="modal-actions"><button id="btnCancelGuru" type="button" class="sec">Batal</button><button id="btnSaveGuru" type="button" class="gold">Simpan Pengajar</button></div>
+    </div>
+  </div>
+
+  <script>
+    var SYNC_URL = 'https://script.google.com/macros/s/AKfycbzgtV8E-Ee0GRz1aapvH3GLlYEELwEqDXbpwBqOPkWm_gFmGZv2n1pKPMyIV19rJu6e/exec";
+    var POLL_MS = 10000;
+
+    var STORAGE_KEY = 'nf_vip_konsul_rows_v10';
+    var QUEUE_KEY = 'nf_vip_sync_queue_v1';
+    var THEME_KEY = 'nf_vip_theme_v1';
+    var SISWA_LIST = [
+      { nama: 'ADZKIA SARAH SETIAWAN', kelas: '4 SD', kodeKelas: '211V010' },
+      { nama: 'ARZAIN AFIF IBRAHIM', kelas: '4 SD', kodeKelas: '211V010' },
+      { nama: 'AUDY ALMIRA FACHRI', kelas: '4 SD', kodeKelas: '211V010' },
+      { nama: 'CLAIRINE ALESHA KIRANA', kelas: '4 SD', kodeKelas: '211V010' },
+      { nama: 'DION ADRIAN MAULANA', kelas: '4 SD', kodeKelas: '211V010' },
+      { nama: 'M. AL. GHAZALI BHAKTI', kelas: '4 SD', kodeKelas: '211V010' },
+      { nama: 'MOCHAMAD SULTHAN RAFFAZA', kelas: '4 SD', kodeKelas: '211V010' },
+      { nama: 'YUSUF AL KAHFI TANUWIJAYA', kelas: '4 SD', kodeKelas: '211V010' },
+      { nama: 'ZIDNI AFINA SAFALUNA', kelas: '4 SD', kodeKelas: '211V010' },
+      { nama: 'FATIMAH NAFISA DIFIANDRI', kelas: '5 SD', kodeKelas: '211H010' },
+      { nama: 'NAUREEN ARETHA SHANUM', kelas: '5 SD', kodeKelas: '211H010' },
+      { nama: 'RAYAZKA G ALVARO', kelas: '5 SD', kodeKelas: '211H010' },
+      { nama: 'REYNAND ZAFIERO ELMAYKA', kelas: '5 SD', kodeKelas: '211H010' },
+      { nama: 'YASMINE SYACHNA ZIVANA', kelas: '5 SD', kodeKelas: '211H010' },
+      { nama: 'ABELLE LEONY CHARIA PUTERI S', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'ABID AQIL PRANAJA', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'AISYAH ASSYIFA AZZAHRA', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'ALDEA MUTIARA RAMADHANI HERDIANSYAH', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'ALIKHA NAYARA', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'ARFA RAMADZAN MUSTOFA', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'ARSYA MUHAMMAD HAIL', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'ATHARRASYID PUTRA A', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'DAFFA ADYA PRATAMA', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'DIANDRA ALMADINA WIBOWO', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'GAYATRI ASMA AZADIRACHTA', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'GIBRAN AL KHALIFI AHMADI', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'HAIDAR ARJUNA TSAQIB', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'KHAIRA ASYAMILA FAUZI', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'NARARYA JAVAS SETYAWAN', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'QAFISHA ASKANAH SAKHI', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'RAJATA ATTALA ADINATA', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'RASHIF ATHAYA AKBAR', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'SATRIA PRANAJA SANTOSO', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'ZHIAN TSANI HIBRIZI', kelas: '6 SD', kodeKelas: '211E010' },
+      { nama: 'FIDELYA AFRIN', kelas: '6 SD', kodeKelas: '211E020' },
+      { nama: 'HAFSHAH FARAH SALSABILA', kelas: '6 SD', kodeKelas: '211E020' },
+      { nama: 'HANEEN MECCA AENA MUMTAZAH', kelas: '6 SD', kodeKelas: '211E020' },
+      { nama: 'HANIFAH BATRISYA DAVIA', kelas: '6 SD', kodeKelas: '211E020' },
+      { nama: 'INAYAH ALHUMAIRAH SAKHIYAH', kelas: '6 SD', kodeKelas: '211E020' },
+      { nama: 'NADYA AYUNDA PUTRI', kelas: '6 SD', kodeKelas: '211E020' },
+      { nama: 'NAMEERA FAHIRA PURNAMA', kelas: '6 SD', kodeKelas: '211E020' },
+      { nama: 'SYALIA AL ABIDAH', kelas: '6 SD', kodeKelas: '211E020' },
+      { nama: 'ZIVARA NAILAH SYIFA', kelas: '6 SD', kodeKelas: '211E020' },
+      { nama: 'ABIDZAR AL-GHIFARI TOMANYIRA', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'AFIQAH ALMEERA NURDI', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'ALYA ZHAFIRA RAMADHANI', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'CAHYANDARU HAYUNINGTYAS', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'EARLYTA ARSYFA SALSABILA', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'LATIFAH NAILA DIFIANDRI', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'MIKAILA ALUBNA', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'MUHAMMAD AHNAF NAJIB', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'MUHAMMAD FAHRI', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'MUTIARA KEYSHA AMIRA', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'NAJLA ALTHAFUNNISA HUMAIRA', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'NAUFAL ELGAZA FAUZAN', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'NAURA HASNA ALISHA', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'RADITYO RAHMAN', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'YUSUF AL ASYTAR RASENDRIA', kelas: '7 SMP', kodeKelas: '211F010' },
+      { nama: 'ADEEVA AFSHEEN MYESHA B', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'AHNAF MASYARI RASYID', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'AMELIA NUR ZAHRA', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'BINTUN SAFFA NURIYAH TRIYONO', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'DANIS QUEEN TASYA', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'FAEYZA RAFA MUSTOFA', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'MUFIIDAH SALSABILA', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'MUHAMMAD DHAFIN RAZAKA', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'MUHAMMAD FAIZ SHAFWAN AZHIMA', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'NAURA AL ZHAFIRA WIJAYA', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'NAURA PUTRI AISYAH', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'PINASTI GANIS SUKSESI', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'RADHITYA EVAN NUR ZACKY', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'RAYYAN AZIZ ALTAIR PUTRA J', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'SILVIA AQILA WIBAWA', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'ZAFDAN ARYAN FAKHRI', kelas: '8 SMP', kodeKelas: '211G010' },
+      { nama: 'ABIYU IKHWAN HASBIALLAH', kelas: '8 SMP', kodeKelas: '211G020' },
+      { nama: 'AUGESHA NENDITA VELIA', kelas: '8 SMP', kodeKelas: '211G020' },
+      { nama: 'GIANTTARA ROBBY SAPUTRA', kelas: '8 SMP', kodeKelas: '211G020' },
+      { nama: 'SAFIYA RAMAZAN RIZQAH', kelas: '8 SMP', kodeKelas: '211G020' },
+      { nama: 'AHMAD JAKARIA', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'ALIYA SALWAA', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'ANDI VILLANTATYA ZUCHRA', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'ANGELINA SALSABILA', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'DANNYA KHAIRUNNISA WIYONO', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'FALAH ALMAIR RAHMADANI', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'HILWATUN NABILA PUTRI', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'KHALIF ATHARIZZ M.K.I', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'KHANSA AQILLA RAIHANA', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'M HAMAS FATHURRAHMAN', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'M VADO DANENDRA FITRAH', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'MIFTAHUL ARHAM ARIF NURULFIKRY', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'MUHAMMAD FAKHRY DAHLAN', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'NAAZIRA FIRDA', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'NADHIFA AURELLIA CHRISTY', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'NAVISHA PUTERI LESTARI', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'NIKEESHA ZALFA RIFAYYA', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'NIZAM AKBAR AL FARIZ', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'REVANO AZKA NARAYANA', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'SHAKINA AMNADIERA ZAULA', kelas: '9 SMP', kodeKelas: '211P010' },
+      { nama: 'AALIYAH ZIVARA AZUMI', kelas: '9 SMP', kodeKelas: '211P020' },
+      { nama: 'ALGHIS HUSNA AMALY', kelas: '9 SMP', kodeKelas: '211P020' },
+      { nama: 'ANANDA ABIVANDYA BUCHRONI', kelas: '9 SMP', kodeKelas: '211P020' },
+      { nama: 'ANNISA ZAKIYATUZZAIDA', kelas: '9 SMP', kodeKelas: '211P020' },
+      { nama: 'AQILA RIZKI SYAWALIA', kelas: '9 SMP', kodeKelas: '211P020' },
+      { nama: 'FAKHIRAH AYU SHAKILA', kelas: '9 SMP', kodeKelas: '211P020' },
+      { nama: 'KHADIZA AZURA', kelas: '9 SMP', kodeKelas: '211P020' },
+      { nama: 'NATASYA CALLYSTA', kelas: '9 SMP', kodeKelas: '211P020' },
+      { nama: 'NAUFAL FARRAS ATHALLAH', kelas: '9 SMP', kodeKelas: '211P020' },
+      { nama: 'NAYYARA ALMAHYRA NUGRAHA', kelas: '9 SMP', kodeKelas: '211P020' },
+      { nama: 'RAFIFA AISHA MAHIRA', kelas: '9 SMP', kodeKelas: '211P020' },
+      { nama: 'RHEIA SCIENTI QALYSEA', kelas: '9 SMP', kodeKelas: '211P020' },
+      { nama: 'VEGITA CAHYA NINGRUM', kelas: '9 SMP', kodeKelas: '211P020' },
+      { nama: 'ZAFRAN ATHAYA DHIYAULHAQ', kelas: '9 SMP', kodeKelas: '211P020' },
+      { nama: 'ALFINA SYEIRA ADZAKIA', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'ALISHA RAZITA PUTRI W', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'ALMA ALESHA MAHESWARY', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'AMAIRA TITANIA WAHYUDI', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'ANNISA JELITA FITRIANSYAH', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'ATHAILLAH FARRAS MIBRAS', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'AZKA LEANDRA ABQARY PRATAMA', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'BARRA AZKA SANJAYA PUTRA', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'BUNGA SHAKILA MALIK', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'FATHAN MAVENDRA ADHITAMA', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'KAYLA ZAHRA ABDUL', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'M AKRAM IQBAL', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'MUHAMMAD KIRAM PERMADI', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'MUHAMMAD LAQIF', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'NADYA KAMILAH SETIAWAN', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'RAFASSYA SYAMIL NAJMI', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'RAISHA FAUZIAH', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'RAISYA WANDANI NASUTION', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'RIFFAT JABBAR ALGHAZALI', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'SHAQILA GENDHIS IZZATUNNISA', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'SYAKIRAH LANOVTI NURYADIN', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'ZIFANA ZAHIRAH SORAYA', kelas: '9 SMP', kodeKelas: '211P030' },
+      { nama: 'AUDREY JANETA TRENA', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'CALLIANTHA ARUMINGTYAS', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'ELGIS NENDITA JOLLY', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'GALIH RYAN SUPENO', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'GANENDRA ADI WARDHANA', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'HANUN LATIFAH SAUSAN', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'KAYYISA NURA ABIA', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'KEISHA RADITA NUGRAHA', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'LIYANA HUMAIRA', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'M YAQDHAN JALIL', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'MAIZAH FAIQAH ADENIA', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'MUHAMMAD FAIZ MUBAROK', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'MUHAMMAD PRABU HIDAYATULLAH', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'MUHAMMAD SULTHON FIRDAUS', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'NAYLA ARTHA PRINCESSA', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'NURIL FAZILA KHAIRANI', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'RAIHANA RISKA PRATISTA', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'RATRI SYAHNAZ YUSUF', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'SYAQIRA ISNAENNY', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'YUKI ZARA PUTRI RACHMAN', kelas: '9 SMP', kodeKelas: '211P040' },
+      { nama: 'AHMAD JABAL KHOYR', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'AISYAH FARZANA HUSNA', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'AQILA SHANUM QIRANI', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'AZZAM FAHLEFI', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'DARREL ISHAM SYANDANA', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'FAHRI AIDAN ZUHRI', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'FATHAN MEGANTARA RAMADHAN', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'HANA AULIA KHAIRUNNISA', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'IMAN PUTRA PURNOMO AL-AYYUBI', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'KIMBERLY JOVANKA A TULONG', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'M FERALDIANSYAH', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'MUHAMMAD RISQ YUDHA BHASKARA', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'QUEENSHA AURYN NURSABINA', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'SEFIANA AYATUL HUSNA', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'YASMIN ZAHRA ALMAGHFIRA NUGRAHA', kelas: '10 SMA', kodeKelas: '211J010' },
+      { nama: 'AFZA AILANI ZHAFIRAH', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'AMANDA FELICIA SUSANTO', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'DHIYA WULANDARI', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'FATHIR CHAIDIR ZEIN', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'IBRAHIM MALIK KASYAFANI AW', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'IRFAN RASHYA PRATAMA', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'KEISHA HAURA AULIA', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'KENZIE PRADITYA ADITAMA', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'KENZIE TAQIY ATHASYA', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'MIKAILA RIZKA ADYAPUTRI', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'NAIRA FAIRUZIA IRSAN', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'NAZILA SAFA ISFADILA', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'QANITA NAJIYAH YUSUF', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'SHAZIA ALFATHUNISSA HERWANTO', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'ZIDAN AZMI RAZIQ', kelas: '10 SMA', kodeKelas: '211J020' },
+      { nama: 'ACHMAD FAIZ ROMADHONI', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'AIRA LEVINA AL KONY', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'ALI HANAFI IBNU SUSANTO', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'ARDITO WIBISONO ELQOWI', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'ARINI PRAMESTI WULANDARI', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'AYSEL PUTI KHAIRUNNISA', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'BIMA WIRATAMA NUGRAHA', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'GHOZI MAFTUCHAN', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'HANIF ABDURRAHMAN TENSAI ICHIGO', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'HARITS HAFIZH ALI', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'KALEA SILMI KAFFA', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'M LUTHFI HADANNUR', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'M RIZKY ALFATAN', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'RAFA PRADIPTA SANDHY', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'RAFA PRATAMA NUR ARDIANSYAH', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'RATU KHAYLA HIKARI E', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'REVA PUTRI MIFTACHUR ROHMA', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'REVAN FITRIANSYAH SUSANTO', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'TSAMARA SYIFA ERANDI MAAJID', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'YUDHAIRLANGGA WIKAL PERMANA', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'ZELDA PUTRI YARONAL', kelas: '11 SMA', kodeKelas: '211L010' },
+      { nama: 'ADAM BYANTARA NADIK', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'AL HADDAD PRATAMA PUTRA', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'ANINTANIA ABDILLAH ASHANI', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'AZZAHRA NOVELIA', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'DZAKY FADLI', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'FARIS ABDUL GHANIY', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'FARRAS SAMIRA NURWAN', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'FIRZANU AL RAFIF', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'ILHAM KHADAFI HERMANSYAH', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'IRFAN RAFID NURFAUZAN', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'KAIS GIANTI', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'M FADHIL DARUSSALAM', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'M NATHAN OKPARA', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'M ZAHIR HABIBILLAH', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'MINHALINA QURRATU AIN AL IKHSANI', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'MUHAMMAD KIANDRA APRITAMA W', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'NABILA SAKY NUR ROHMAH', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'NIKEISHA CALLYSTA PUTRI HANDOYO', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'QISMIKA RASTI NABILLAH', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'RADITHYA DARMAWAN', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'RANDI FAKHRIAN', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'VALDA NABILA', kelas: '11 SMA', kodeKelas: '211L021' },
+      { nama: 'AINOON DHIA', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'ALFAREZ ZIDNI ZIDAN', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'ATHAYA AUDREY ARDANI GUNAWAN', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'AZALEA IZZAH INSYIRAH', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'BIMA ARKA SANJAYA PUTRA', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'DAFFA MUAMMAR RAHMAN', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'FATHYA SYAHLA AVRAISYA', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'HANUUN HANINDHIYA', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'HULWA NISA DZAKIRAH', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'HUSNA SAVAIRA RIZQIN', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'IBNATINA MARNIZAR ULINNUHA', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'JASMINE DANISH BATRISYA', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'JIHAN PUTRI CANTIKA', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'MUHAMMAD ZAHRAN NIBRAS', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'NASYIFAH FANNY ALMIRA', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'SARAH ADELIA', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'SYAFA YULIANISA', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'VINU KALAM WISTARA', kelas: '11 SMA', kodeKelas: '211L032' },
+      { nama: 'ADIL NARENDRA AKBAR', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'ALYA RISKI SABRIA', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'ARIEL BAYU PANGESTU', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'ASYIFFA CINTA ALHUSNA', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'AULIA RAHEL CAHYANINGRUM', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'AURA CINTA AMELYA', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'CELIO ARDHANI PUTRA', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'FILZA MUFIDAH ARIFA', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'HAURA FATIMAH AZAHRA', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'JAMILAH HASNI MULYANI', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'JASMINE SYARIFAH RAMADHANI', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'KHANZA ARUMI ASHAR', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'NADHIFAH KHANZA AZIZAH', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'NANDHITA AGNI PRAMESTI', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'NASYWAH NUR AZIZAH', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'RIZQI MUZAKKI MULYANA', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'SAFINA NUR FARSANI', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'SIDIQ JATI PRAKOSO', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'TITANIA OCTAVIANI', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'VICKA ZAHRA RAMADHANI', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'WIDIA WATI SIBURIAN', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'YASMINE PUTRI ACHMAD R', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'ZAHRA ANINDYA TSAQIF', kelas: '11 SMA', kodeKelas: '211L041' },
+      { nama: 'AIRA QUEENA', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'AISYAH NOVITRIANI RIYANA', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'AKHTAR TAWADU RAKHIR', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'CAHAYA CHANDRA PURNAMA', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'DHEA DINAR RASYADA', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'EVELYN YOVALINA SEMBIRING', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'FATIYA NAZHIFAH', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'GHEFIRA ZAHIRA SHOFA', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'HANIN NUR ZHAFIRAH', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'HARUKA CANTARA ISLAMY', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'IHSAN AFHAM RABBANI', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'SITOMPUL', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'KHAIRUNNISA SYAFITRI', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'KIMIKO JILAN ISLAMY', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'M NAUFAL ANANTA', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'M.RAYA BINTANG A', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'JOSEFINA', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'MALIHAH AJI Q', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'MUHAMMAD RAFA PRADITYA', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'MUTIARA SALSABILLA', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'RAFAEL IQMAL WIRYAWAN', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'RAFIF WISNU TAMA RAFI BAYU', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'RASHYA BADR HIBRIZI', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'SAFA KAMILAH WIDODO', kelas: '11 SMA', kodeKelas: '211L051' },
+      { nama: 'ADITYA PRATAMA KAMIL', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'AISYAH', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'ALYA AWWAL', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'ALZENA QUENA HAPSARI', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'ARUMI SURYADILLAH', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'ASSYIFATUNAILA QYARA NADHIFA', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'ATHIFAH NANDYA PANGGRAHITO', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'BILLQIS NAURA FAHIMA SABILA', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'HANAYA NURINA E', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'ISLAMI ERLAND YUSUF', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'JANNATI', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'HAYFA NABILA', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'JASMINE HABEEBA MAHESWARI', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'KAMILA AURA ZHAHRA', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'KANISA INDRAWAN', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'LAURA VIRGINIA ARUAN', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'RAFAEL IRYAWAN NASUTION', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'SYAREFA KHAIRU MASHA', kelas: '12 SMA', kodeKelas: '211Z012' },
+      { nama: 'ADINDA ALFATHUNNISA ASHILA', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'AJENG NURIL MAULIDA', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'ANDRA MAYDA MAHENDRA', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'AWLYA ATHA RAHESTA', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'AYRA RAHMAWATI', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'AZKA AULIA', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'CAROLINE NATHANIA SION', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'CARRISSA ALYA ZAHRA', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'DZAKY MUKHTAR HAKIM', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'FINA NAILATUL IZZAH', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'GHANIY OMAR ALFATONI', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'INOV ILMAN SAHAJA', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'LEVIAND OZORA MATONDANG', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'M OMAR AGHNEJA', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'MUHAMAD FACHRI', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'MUHAMMAD RAYYAN ATHA RESHA', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'NAYLA SAFWA MUFIDA', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'NAYLI ITQIYANA YANER', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'QUEEN KHEYRA BRILLIANT', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'QUINSHA ANINDYA', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'REIKA AZKA SETYANINGSIH', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'SHAFA PUTRI APRILIA', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'SHIELLY SRIDIVA', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'SURYA BARATA WIBOWO', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'SYAHVIRA PUTRI ZULKARNAEN', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'TIARA PUTRI HERMANTO', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'YOSHELITA CHEALSEA G', kelas: '12 SMA', kodeKelas: '211Z021' },
+      { nama: 'AALIYAHANA QUISHA', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'ABDUL HAFIZH INNAYATILLAH', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'AIMEE CALLYSTA DEANA B', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'AUREL AZZURA TAUFIQ', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'DEMAS ANINDYA HAFIZH A', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'ESTRALITA ALENA SUWARTO', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'FAYZA HANAN AZMINA', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'HANA ALIYA B', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'HANIFAH AMALIA PUTRI', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'ISNAENI MALIHATUL HIKMAH', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'JANNISA SHAFINA ANANDITA', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'KAAMIILAH NUR FAJRINA', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'KAYLA MADIN', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'M FAIZ HABIBI', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'M FARREL PRADIPA', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'MUHAMMAD IBRAHIM HARUJATI', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'MUHAMMAD RIFAI', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'MUTIA HUSNA FADILLAH', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'PRABU PRADHIPTA ARYANA', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'RISMA NAYSILA MONICA', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'TIARA FIRYAL NURSYIFA', kelas: '12 SMA', kodeKelas: '211Z031' },
+      { nama: 'AHMAD BILAL MAULANA', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'ANINDYA ARSYA AL GHIFFARI', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'ARYADHIKA WAHYU PUTRA', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'AZKA MAULA ARDANI', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'FAHMI HADI PRASETYO', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'IMANINA GHASSANI', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'KARINDUAN MAHARANI MULIA P', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'M ARGA PUTRA MAHESA', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'M FADHIL IKHWANTORO', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'M FAIZ NUR RIZKI', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'M FARIS ADRIANSYAH', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'MUHAMMAD AL FATIH SUHARSONO', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'NABILA ADE NAFYA', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'NADIA KANAYA PUTRI SUBAGYONO', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'RAIHAN RAIS AFHAM', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'ROID JABBAR LABIIB', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'SYAFA RAISA HUMAIRAH', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'WAFA ARLI WIBOWO', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'WINFAIRUZ NIATEGY', kelas: '12 SMA', kodeKelas: '211Z041' },
+      { nama: 'AMMAR FEBRIAN TOHA', kelas: '12 SMA', kodeKelas: '211Z050' },
+      { nama: 'AVRILLYA SWARNA DWIVA', kelas: '12 SMA', kodeKelas: '211Z050' },
+      { nama: 'BARRA INDY PRATAMA', kelas: '12 SMA', kodeKelas: '211Z050' },
+      { nama: 'CYRILLO LASZLO ERRANDO', kelas: '12 SMA', kodeKelas: '211Z050' },
+      { nama: 'AMINULLOH INSAN HIYAL ULYA', kelas: '12 SMA', kodeKelas: '211Z050' },
+      { nama: 'MUHAMMAD FATHAN AR\'RASYID', kelas: '12 SMA', kodeKelas: '211Z050' },
+      { nama: 'MUHAMMAD SAIFULLAH ARSYAD', kelas: '12 SMA', kodeKelas: '211Z050' },
+      { nama: 'NASYA TALITHA AZALIA', kelas: '12 SMA', kodeKelas: '211Z050' },
+      { nama: 'QYARA AYU RAMADHANI', kelas: '12 SMA', kodeKelas: '211Z050' },
+      { nama: 'SEKARDEWI CAHYO UTAMI', kelas: '12 SMA', kodeKelas: '211Z050' },
+      { nama: 'ZAHRA FAZLUNA AISYA', kelas: '12 SMA', kodeKelas: '211Z050' },
+      { nama: 'ZAKI FAIDHIL RAZZA', kelas: '12 SMA', kodeKelas: '211Z050' }
+    ];
+    var SISWA_BY_NAME = {}; SISWA_LIST.forEach(function(s) { SISWA_BY_NAME[s.nama.toUpperCase()] = s; });
+    var TEACHER_MAP = {
+      'BCH': 'CAHYA KURNIA KUSUMAWARNI', 'BDH': 'Donny Hartanto', 'BDN': 'Dheny Selamat, S.Si', 'BDW': 'Diah Woro Savitri, S.Pd',
+      'BIS': "Isy'aini Rifqa Mayfi, S.Si", 'BMH': 'Muhammad Hadi El Amin, S.Si', 'BRD': 'Retno Dyah Kuntari', 'BYU': 'Yuanita Kirana Ika Putri, S.Pd',
+      'EAS': 'Astrida Paramitasari', 'EAV': 'Aghenov Rizdaka, S.Pd.', 'EAZ': 'Azka Adilya Rachma', 'EDP': 'Dwi Panggah Wiji Harjo, S.Pd.',
+      'EHC': 'Hany Choirunisa Arsyiandri, S.S', 'EHJ': 'Hafiza Jasmine Azzahra, S.P.W.K', 'EMR': 'Mustika Ratna Pratiwi, S.Pd', 'ENV': 'Nova Ayu Maulita, SIP',
+      'ENZ': 'Nizar Rizky Mahardika, S.Pd', 'ESD': 'Saadatul Hurriyah S. Hum', 'ETF': 'Nisrina Athirah Thifal, S.T.', 'EYM': 'Yayah Mahbub, S.Si',
+      'EZA': 'Zaenal Umar', 'FAG': 'Agus Sudono', 'FAZ': 'Abdullah Azzam Azzahidi, ST', 'FDZ': 'Darmawan Z',
+      'FEA': 'Enggar Alif Mutofan', 'FFS': 'Fajar Subekti', 'FIA': 'Ika Sari', 'FIO': 'Irma Rosa',
+      'FIS': 'Ivan Setiawan', 'FLK': 'Listya Kurnia, S.Pd', 'FMA': 'Mahmudin, S.Si', 'FML': 'MIA LESTARI',
+      'FNW': 'Nina Widyastuti, S.Si', 'FRA': 'Rachmandani', 'FRZ': 'Muhammad Rizaldy, S.Pi', 'FWT': 'Welly Tanjung, S.Si',
+      'GAF': 'Aida Fitroti', 'GAN': 'Alif Nurmareta', 'GDF': 'Dzaky Fahrul Rozy', 'GID': 'Ilmi Maulina Dewi, Spd',
+      'GIF': 'Imron Fabiyantoro', 'GLT': 'Luthfi Zaky', 'IDC': 'Dian Cahyaningsih, S.Pd.', 'IFG': 'Muhammad Fidyan Genial',
+      'IIM': 'Indah Maulidiya, S.Pd.', 'IJE': 'JAELANI', 'IKN': 'Kinanti Swastika', 'ILN': 'LISA NUR AFNI',
+      'ILR': 'Aulia Rachma, S.Pd.', 'INB': 'Nabila Nurul Aini', 'INP': 'Nina Prijania Nurjanah, S.Pd', 'IRN': 'Rafi Naufal Ramadhan',
+      'ISP': 'Sri Puspa Octaningrum, S.S', 'ITY': 'Tika Yuni Arsita, S.Pd', 'KAA': 'Asterina Anggraeni, S.Pd', 'KAD': 'Ambarwati Devita Rutiana, S.Si',
+      'KAH': 'Amar Hidayat, S.Si', 'KAT': 'Atika Dea Mumtaza', 'KBR': 'Brilliana Via Safitri, S.Si, M.Si', 'KEA': 'Endy Asdwiyanto',
+      'KFA': 'Fatia Annisa', 'KHN': 'HERMAWAN', 'KOC': 'Oktia Catur Riana', 'KRY': 'Risalsa Alya G',
+      'LMF': 'Mochamad Fathan', 'LNS': 'Neneng Sumiyati, S.S', 'MAA': 'Arum Astiyani', 'MAJ': 'Aminah Juwita',
+      'MAT': 'Adi Trimulyo, S.TP.', 'MAZ': 'Az Zahmawani', 'MDE': 'Destya Kusuma Arifiani, S.Si', 'MDH': 'Dadan Hermawan, STP.',
+      'MDP': 'Dhea Permata Sari', 'MEA': 'Eka Andiwijaya', 'MFA': 'Fikri Akbar', 'MFD': 'Farroh Dibaj',
+      'MFZ': 'Achmad Suva Fauzan, S. Si.', 'MHD': 'Haidir Ilyas', 'MHN': 'Hanifah', 'MID': 'dr. Mohammad Idzhar Arrizal',
+      'MIH': "Ni'ma Ma'rifah, S.Mat.", 'MIL': 'INATHA NABILAH', 'MNS': 'Nila Sari', 'MOF': 'Sofiana Nasywa, S.Pd.',
+      'MRF': 'Fauzan Ramadhan', 'MSI': 'Hasifah, S.Pd', 'MSN': 'Safira Nurul Hasanah', 'MSR': 'Syahdam Rossyan Albani',
+      'MSY': 'Syifaurahmah', 'MWS': 'Widiyani Suciati, S.Si', 'OAF': 'Arif Amin, S.E., M.Si', 'OAP': 'Andri Purwanto, S.Pd',
+      'OER': 'Euistina Rahma', 'OHE': 'Herino', 'OIK': 'Inas Khairunisa, S.Pd', 'OIM': 'Imamul Arifin',
+      'OSH': 'Suci Hartanti', 'PAF': 'Afif Fadhlu Rohman', 'PFH': 'Fadhilah Suci Maulida, S.Pd', 'PFS': 'Faizah Syifau Qalby, S.Pd',
+      'PHS': 'Halimatun Syakdiah, S.P.', 'PMR': 'Marlia Rahma Diani, S.I. Kom', 'PNH': 'Naurah Sari Nur Khalisha', 'PAS': 'Agus Supriyono',
+      'PRN': 'Ratna Nurnahayati', 'PSA': 'Sururi Afif, S.Pd', 'SAS': 'Achmad Sofian, S.S', 'SBB': 'Bambang Bayu Pamungkas',
+      'SDH': 'Deni Hartanto, S,Si', 'SER': 'Evi Riyanti, S.S', 'SHNF': 'Hendro N', 'SHS': 'Hilpan Suardinsyah, S.Pd',
+      'SIS': 'Iswahyudi, S.S', 'SRZ': 'Rifqy Zahran Destame', 'SSM': 'Syarif Mustofa, S.Pd', 'BNA': 'Nurman Arofin',
+      'LNU': 'Ai Nurul Fahmi', 'LZE': 'ZHETA ARVINIK', 'EDL': "Dinda Lestari Ma'wa, S.Pd.", 'MMV': 'Maharani Andine Arthamevia, S.Pd.'
+    };
+    var STATUS_MENGAJAR_LIST = ['Negeri', 'Swasta'];
+    var MAPEL_LIST = ['IPA SMA','IPA SD','IPA SMP','IPAS SD','Biologi','Konsul / Kelas Kurus','Bahasa Inggris','Bahasa Inggris Lanjutan','Fisika','Magang','Geografi','Bahasa Indonesia','PBM-PPU','Jaga Tes / Jaga Ulangan Blok','Kimia','Tes Karakteristik Pribadi','Tes Wawasan Kebangsaan','Sosiologi','Kemampuan Dasar Berhitung','Matematika Dasar','Matematika','Matematika Pilihan','Matematika Wajib','Antropologi','TO SAINTEK','Ekonomi','TO SNBT','TO SOSHUM','BIP','Sejarah','Literasi B. Indonesia','Literasi B. Inggris','Penalaran Matematika','Pengetahuan Bacaan dan Menulis','Penalaran Spasial','Pengetahuan dan Pemahanan Umum','Penalaran Verbal','Penalaran Umum / Penalaran Logika','Pengetahuan Kuantitatif','IPS SMA','Pendidikan Pancasila','IPS SD','IPS SMP','Kewirausahaan','Sejarah Tingkat Lnjt','Champ Poin','Study Champ'];
+    var HARI_LIST = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    var STATUS_LIST = ['sudah input','belum input'];
+    var bulanNames = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    var allRows = [], latestRekap = [], combos = {}, editingRowId = null, isSyncing = false;
+
+    function applyTheme(theme) {
+      var t = (theme === 'emerald' || theme === 'neon') ? theme : 'royal';
+      document.body.setAttribute('data-theme', t);
+      localStorage.setItem(THEME_KEY, t);
+      document.querySelectorAll('.theme-btn').forEach(function(btn) { btn.classList.toggle('active', btn.getAttribute('data-theme') === t); });
+    }
+    document.querySelectorAll('.theme-btn').forEach(function(btn) { btn.addEventListener('click', function() { applyTheme(btn.getAttribute('data-theme')); }); });
+
+    function escapeHtml(str) { return String(str || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"'); }
+    function formatGuru(kode) { var k = String(kode || '').trim().toUpperCase(); return !k ? '(Kosong)' : (TEACHER_MAP[k] ? (TEACHER_MAP[k] + ' (' + k + ')') : k); }
+    function getSiswaMeta(row) {
+      var rawNama = String(row.nama || '').trim(), kelas = String(row.kelas || '').trim(), kodeKelas = String(row.kodeKelas || '').trim();
+      if (!kelas && rawNama.indexOf('—') !== -1) {
+        var parts = rawNama.split('—'); rawNama = parts[0].trim(); var rest = parts.slice(1).join('—').trim();
+        var m = rest.match(/^(.+?)\s*\(([^)]+)\)$/); if (m) { kelas = m[1].trim(); kodeKelas = m[2].trim(); } else kelas = rest;
+      }
+      if (!kelas) { var f = SISWA_BY_NAME[rawNama.toUpperCase()]; if (f) { kelas = f.kelas; kodeKelas = f.kodeKelas; } }
+      var badge = kelas ? (kodeKelas ? (kelas + ' (' + kodeKelas + ')') : kelas) : '';
+      return { nama: rawNama, kelas: kelas, kodeKelas: kodeKelas, badge: badge, fullText: badge ? (rawNama + ' — ' + badge) : rawNama };
+    }
+    function normalizeStatusMengajar(v) { return String(v || '').toLowerCase().indexOf('swasta') !== -1 ? 'Swasta' : 'Negeri'; }
+    function normalizeStatus(st) { return String(st || '').toLowerCase().indexOf('belum') !== -1 ? 'belum input' : 'sudah input'; }
+    function getHariFromIsoDate(iso) {
+      var p = String(iso || '').split('-'); if (p.length !== 3) return '';
+      var y = +p[0], m = +p[1], d = +p[2], dt = new Date(y, m - 1, d);
+      return (dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d) ? HARI_LIST[dt.getDay()] : '';
+    }
+    function getHariFromDisplayDate(ds) { var p = String(ds || '').split('/'); return p.length === 3 ? getHariFromIsoDate(p[2] + '-' + ('0' + (+p[1])).slice(-2) + '-' + ('0' + (+p[0])).slice(-2)) : ''; }
+    function syncHariWithTanggal() { var h = getHariFromIsoDate(document.getElementById('fTgl').value); if (combos.comboHari) combos.comboHari.setValue(h || '', h || ''); }
+
+    function initCombobox(comboId, hiddenId, items, defaultValue, opts) {
+      opts = opts || {};
+      var root = document.getElementById(comboId), input = root.querySelector('.combo-input'), menu = root.querySelector('.combo-menu'), hidden = document.getElementById(hiddenId);
+      function renderList(qText) {
+        var q = String(qText || '').trim().toLowerCase();
+        var matches = items.filter(function(it) { return !q || it.label.toLowerCase().indexOf(q) !== -1 || it.value.toLowerCase().indexOf(q) !== -1; });
+        menu.innerHTML = matches.length ? matches.map(function(it) { return '<div class="combo-item' + (hidden.value === it.value ? ' active' : '') + '" data-val="' + escapeHtml(it.value) + '" data-label="' + escapeHtml(it.label) + '">' + escapeHtml(it.label) + '</div>'; }).join('') : '<div class="combo-empty">Tidak ada yang cocok</div>';
+        menu.querySelectorAll('.combo-item').forEach(function(el) { el.addEventListener('mousedown', function(e) { e.preventDefault(); setValue(el.getAttribute('data-val'), el.getAttribute('data-label')); close(); }); });
+      }
+      function close() { root.classList.remove('open'); }
+      function setValue(val, label) { hidden.value = val || ''; input.value = label || ''; }
+      function reset() { if (defaultValue) { var f = items.find(function(it) { return it.value === defaultValue; }); if (f) { setValue(f.value, f.label); return; } } setValue('', ''); }
+      input.addEventListener('focus', function() { Object.keys(combos).forEach(function(k) { if (combos[k].root !== root) combos[k].close(); }); root.classList.add('open'); renderList(''); });
+      input.addEventListener('input', function() { hidden.value = opts.allowFreeText ? input.value.trim() : ''; root.classList.add('open'); renderList(input.value); });
+      input.addEventListener('keydown', function(e) { if (e.key === 'Escape') close(); });
+      combos[comboId] = { root: root, close: close, reset: reset, setValue: setValue }; reset();
+    }
+    document.addEventListener('click', function(e) { Object.keys(combos).forEach(function(k) { if (!combos[k].root.contains(e.target)) combos[k].close(); }); });
+
+    function readQueue() { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return []; } }
+    function writeQueue(q) { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); }
+    function saveLocalCache() { localStorage.setItem(STORAGE_KEY, JSON.stringify(allRows)); }
+    function loadLocalCache() { try { allRows = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { allRows = []; } }
+
+    function setSyncBadge(ok, text) {
+      var el = document.getElementById('syncBadge');
+      el.textContent = text;
+      el.classList.toggle('offline', !ok);
+    }
+
+    async function sendMutation(payload) {
+      if (!SYNC_URL) return;
+      var q = readQueue();
+      q.push(payload);
+      writeQueue(q);
+      await flushQueue();
+    }
+
+    async function flushQueue() {
+      if (!SYNC_URL || isSyncing) return;
+      var q = readQueue();
+      if (!q.length) return;
+      isSyncing = true;
+      try {
+        for (var i = 0; i < q.length; i++) {
+          var res = await fetch(SYNC_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(q[i])
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+        }
+        writeQueue([]);
+        setSyncBadge(true, 'Live Sync • Sheets');
+      } catch (e) {
+        setSyncBadge(false, 'Antre Offline (' + readQueue().length + ')');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pullFromCloud(quiet) {
+      if (!SYNC_URL) {
+        setSyncBadge(false, 'Lokal (Set SYNC_URL)');
+        return;
+      }
+      try {
+        var res = await fetch(SYNC_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var data = await res.json();
+        if (data && data.ok && Array.isArray(data.rows)) {
+          allRows = data.rows.reverse();
+          saveLocalCache();
+          buildFilterDropdowns();
+          render(quiet ? '' : 'Sinkron dari Google Sheets');
+          setSyncBadge(true, 'Live Sync • ' + new Date().toLocaleTimeString('id-ID'));
+        }
+      } catch (e) {
+        setSyncBadge(false, 'Cache Lokal (Gagal Sync)');
+      }
+    }
+
+    function parseMonthYear(ds) {
+      var p = String(ds || '').split('/');
+      if (p.length === 3) { var m = +p[1]; if (m >= 1 && m <= 12) return { key: p[2] + '-' + (m < 10 ? '0' + m : m), label: bulanNames[m] + ' ' + p[2] }; }
+      return null;
+    }
+
+    function buildFilterDropdowns() {
+      var monthSel = document.getElementById('monthFilter'), prevM = monthSel.value, mMap = {};
+      allRows.forEach(function(r) { var my = parseMonthYear(r.tanggal); if (my) mMap[my.key] = my.label; });
+      monthSel.innerHTML = '<option value="ALL">Semua Bulan</option>' + Object.keys(mMap).sort().map(function(k) { return '<option value="' + k + '">' + mMap[k] + '</option>'; }).join('');
+      if (mMap[prevM]) monthSel.value = prevM;
+
+      var guruSel = document.getElementById('teacherFilter'), prevG = guruSel.value, gCodes = {};
+      Object.keys(TEACHER_MAP).forEach(function(k) { gCodes[k] = 1; });
+      allRows.forEach(function(r) { var k = String(r.pengajar || '').trim().toUpperCase(); if (k) gCodes[k] = 1; });
+      var gEntries = Object.keys(gCodes).map(function(k) { return { code: k, label: formatGuru(k) }; }).sort(function(a, b) { return a.label.localeCompare(b.label, 'id'); });
+      guruSel.innerHTML = '<option value="ALL">Semua Pengajar</option>' + gEntries.map(function(g) { return '<option value="' + escapeHtml(g.code) + '">' + escapeHtml(g.label) + '</option>'; }).join('');
+      if (prevG === 'ALL' || gCodes[prevG]) guruSel.value = prevG;
+    }
+
+    function render(note) {
+      var monthVal = document.getElementById('monthFilter').value, guruVal = document.getElementById('teacherFilter').value;
+      var teachVal = document.getElementById('teachingStatusFilter').value, statusVal = document.getElementById('statusFilter').value;
+      var q = (document.getElementById('searchBox').value || '').toLowerCase();
+      var allCounts = {}, negeriCounts = {}, swastaCounts = {}, sudahCounts = {}, belumCounts = {}, filterCounts = {}, guruSet = {}, monthFiltered = [], doneCount = 0;
+
+      allRows.forEach(function(r) {
+        var g = String(r.pengajar || '').trim().toUpperCase() || '(KOSONG)', tm = normalizeStatusMengajar(r.statusMengajar), st = normalizeStatus(r.status), hari = getHariFromDisplayDate(r.tanggal) || r.hari || '-';
+        allCounts[g] = (allCounts[g] || 0) + 1; guruSet[g] = 1;
+        var my = parseMonthYear(r.tanggal);
+        var mOK = monthVal === 'ALL' || (my && my.key === monthVal), tOK = teachVal === 'ALL' || tm === teachVal, sOK = statusVal === 'ALL' || st === statusVal, gOK = guruVal === 'ALL' || g === guruVal;
+        if (mOK) { if (tm === 'Negeri') negeriCounts[g] = (negeriCounts[g] || 0) + 1; else swastaCounts[g] = (swastaCounts[g] || 0) + 1; if (st === 'sudah input') sudahCounts[g] = (sudahCounts[g] || 0) + 1; else belumCounts[g] = (belumCounts[g] || 0) + 1; }
+        if (mOK && tOK && sOK) filterCounts[g] = (filterCounts[g] || 0) + 1;
+        if (mOK && tOK && sOK && gOK) { monthFiltered.push({ row: r, hari: hari }); if (st === 'sudah input') doneCount++; }
+      });
+
+      var rekapCodes = guruVal !== 'ALL' ? [guruVal] : Object.keys(guruSet);
+      latestRekap = rekapCodes.map(function(c) { return { code: c, label: formatGuru(c), negeri: negeriCounts[c] || 0, swasta: swastaCounts[c] || 0, sudah: sudahCounts[c] || 0, belum: belumCounts[c] || 0, filtered: filterCounts[c] || 0, total: allCounts[c] || 0 }; })
+        .sort(function(a, b) { return b.filtered - a.filtered || b.total - a.total || a.label.localeCompare(b.label, 'id'); });
+
+      document.getElementById('kpiAll').textContent = allRows.length;
+      document.getElementById('kpiFilter').textContent = monthFiltered.length;
+      document.getElementById('kpiFilterNote').textContent = [monthVal === 'ALL' ? 'Semua bulan' : monthVal, teachVal === 'ALL' ? 'Negeri & Swasta' : teachVal, statusVal === 'ALL' ? 'Semua status' : statusVal].join(' • ');
+      document.getElementById('kpiGuru').textContent = Object.keys(guruSet).length;
+      document.getElementById('kpiDone').textContent = doneCount;
+      document.getElementById('statusBox').textContent = 'NF VIP Shared: ' + allRows.length + ' sesi (' + SISWA_LIST.length + ' siswa)' + (note ? ' • ' + note : '');
+
+      document.getElementById('rekapBody').innerHTML = latestRekap.map(function(r) {
+        return '<tr><td><b>' + escapeHtml(r.label) + '</b></td><td>' + r.negeri + 'x</td><td>' + r.swasta + 'x</td><td>' + r.sudah + 'x</td><td>' + r.belum + 'x</td><td><b>' + r.filtered + 'x</b></td><td>' + r.total + 'x</td></tr>';
+      }).join('') || '<tr><td colspan="7">Belum ada data</td></tr>';
+
+      document.getElementById('detailBody').innerHTML = monthFiltered.map(function(item) {
+        var r = item.row, siswa = getSiswaMeta(r), label = formatGuru(r.pengajar), tm = normalizeStatusMengajar(r.statusMengajar), st = normalizeStatus(r.status);
+        if (q && (siswa.fullText + ' ' + r.mapel + ' ' + item.hari + ' ' + label + ' ' + tm + ' ' + st).toLowerCase().indexOf(q) === -1) return '';
+        return '<tr><td>' + escapeHtml(r.tanggal) + '</td><td>' + escapeHtml(item.hari) + '</td><td>' + escapeHtml(r.jam) + '</td>' +
+          '<td><b>' + escapeHtml(siswa.nama) + '</b>' + (siswa.badge ? '<span class="sub-kelas">' + escapeHtml(siswa.badge) + '</span>' : '') + '</td>' +
+          '<td>' + escapeHtml(r.mapel) + '</td>' +
+          '<td><button type="button" class="guru-btn" onclick="openEditGuru(\'' + r.id + '\')">' + escapeHtml(label) + '<span class="guru-hint">✎</span></button></td>' +
+          '<td><button type="button" class="pill-teach ' + (tm === 'Swasta' ? 'swasta' : '') + '" onclick="toggleStatusMengajar(\'' + r.id + '\')">' + escapeHtml(tm) + '</button></td>' +
+          '<td><span class="' + (st === 'sudah input' ? 'pill-ok' : 'pill-wait') + '">' + escapeHtml(st) + '</span></td>' +
+          '<td><button class="sec sm" onclick="toggleStatus(\'' + r.id + '\')">Ubah Status</button> <button class="warn sm" onclick="deleteRow(\'' + r.id + '\')">Hapus</button></td></tr>';
+      }).join('') || '<tr><td colspan="9">Belum ada data</td></tr>';
+    }
+
+    function openEditGuru(id) {
+      var row = allRows.find(function(r) { return r.id === id; }); if (!row) return;
+      editingRowId = id; var siswa = getSiswaMeta(row), code = String(row.pengajar || '').trim().toUpperCase();
+      document.getElementById('modalGuruInfo').textContent = siswa.fullText + ' • ' + row.mapel + ' (' + row.tanggal + ' ' + row.jam + ')';
+      combos.comboModalGuru.setValue(code, formatGuru(code));
+      document.getElementById('modalGuru').classList.add('open');
+    }
+    function closeEditGuru() { editingRowId = null; document.getElementById('modalGuru').classList.remove('open'); }
+    document.getElementById('btnCancelGuru').addEventListener('click', closeEditGuru);
+    document.getElementById('btnSaveGuru').addEventListener('click', async function() {
+      if (!editingRowId) return;
+      var typed = (document.querySelector('#comboModalGuru .combo-input').value || '').trim();
+      var code = (document.getElementById('fModalGuru').value || '').trim().toUpperCase();
+      if (!code && typed) { var m = typed.match(/\(([A-Z0-9]+)\)\s*$/i); code = m ? m[1].toUpperCase() : typed.toUpperCase(); }
+      if (!code) return;
+      var target = null;
+      allRows = allRows.map(function(r) { if (r.id === editingRowId) { r.pengajar = code; target = r; } return r; });
+      saveLocalCache(); closeEditGuru(); buildFilterDropdowns(); render('Pengajar diganti ke ' + formatGuru(code));
+      if (target) await sendMutation({ action: 'upsert', row: target });
+    });
+
+    async function toggleStatusMengajar(id) {
+      var target = null;
+      allRows = allRows.map(function(r) { if (r.id === id) { r.statusMengajar = normalizeStatusMengajar(r.statusMengajar) === 'Negeri' ? 'Swasta' : 'Negeri'; target = r; } return r; });
+      saveLocalCache(); render(target ? 'Status mengajar: ' + target.statusMengajar : '');
+      if (target) await sendMutation({ action: 'upsert', row: target });
+    }
+    async function toggleStatus(id) {
+      var target = null;
+      allRows = allRows.map(function(r) { if (r.id === id) { r.status = normalizeStatus(r.status) === 'sudah input' ? 'belum input' : 'sudah input'; target = r; } return r; });
+      saveLocalCache(); render();
+      if (target) await sendMutation({ action: 'upsert', row: target });
+    }
+    async function deleteRow(id) {
+      allRows = allRows.filter(function(r) { return r.id !== id; });
+      saveLocalCache(); buildFilterDropdowns(); render();
+      await sendMutation({ action: 'delete', id: id });
+    }
+
+    document.getElementById('fTgl').addEventListener('change', syncHariWithTanggal);
+    document.getElementById('formKonsul').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      var meta = getSiswaMeta({ nama: (document.getElementById('fNama').value || document.querySelector('#comboNama .combo-input').value || '').trim() });
+      var mapelVal = document.getElementById('fMapel').value, guruVal = document.getElementById('fGuru').value, teachVal = document.getElementById('fStatusMengajar').value;
+      var isoTgl = document.getElementById('fTgl').value, hariVal = getHariFromIsoDate(isoTgl) || document.getElementById('fHari').value, statusVal = document.getElementById('fStatus').value;
+      if (!meta.nama || !mapelVal || !guruVal || !teachVal || !isoTgl || !hariVal || !statusVal) { alert('Lengkapi semua field.'); return; }
+      var p = isoTgl.split('-');
+      var row = {
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        nama: meta.nama, kelas: meta.kelas, kodeKelas: meta.kodeKelas, mapel: mapelVal, pengajar: guruVal,
+        statusMengajar: normalizeStatusMengajar(teachVal), hari: hariVal,
+        tanggal: p.length === 3 ? (+p[2] + '/' + (+p[1]) + '/' + p[0]) : isoTgl,
+        jam: document.getElementById('fJam').value, status: normalizeStatus(statusVal)
+      };
+      allRows.unshift(row); saveLocalCache(); e.target.reset(); Object.keys(combos).forEach(function(k) { combos[k].reset(); });
+      buildFilterDropdowns(); render();
+      await sendMutation({ action: 'upsert', row: row });
+    });
+
+    ['monthFilter','teacherFilter','teachingStatusFilter','statusFilter'].forEach(function(id) { document.getElementById(id).addEventListener('change', function() { render(); }); });
+    document.getElementById('searchBox').addEventListener('input', function() { render(); });
+    document.getElementById('btnClearFilter').addEventListener('click', function() { ['monthFilter','teacherFilter','teachingStatusFilter','statusFilter'].forEach(function(id) { document.getElementById(id).value = 'ALL'; }); document.getElementById('searchBox').value = ''; render(); });
+    document.getElementById('btnSync').addEventListener('click', async function() { await flushQueue(); await pullFromCloud(false); });
+    document.getElementById('btnCsv').addEventListener('click', function() {
+      var lines = ['Nama Pengajar,Negeri,Swasta,Sudah Input,Belum Input,Filter Aktif,Total Keseluruhan'];
+      latestRekap.forEach(function(r) { lines.push('"' + r.label.replace(/"/g,'""') + '",' + r.negeri + ',' + r.swasta + ',' + r.sudah + ',' + r.belum + ',' + r.filtered + ',' + r.total); });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'rekap-konsul-nf-vip.csv'; a.click();
+    });
+    document.getElementById('btnReset').addEventListener('click', async function() {
+      if (!confirm('Hapus semua data di dashboard & Google Sheets?')) return;
+      allRows = []; saveLocalCache(); buildFilterDropdowns(); render();
+      await sendMutation({ action: 'clear' });
+    });
+
+    initCombobox('comboNama', 'fNama', SISWA_LIST.map(function(s) { var f = s.nama + ' — ' + s.kelas + ' (' + s.kodeKelas + ')'; return { value: f, label: f }; }), '', { allowFreeText: true });
+    initCombobox('comboMapel', 'fMapel', MAPEL_LIST.map(function(m) { return { value: m, label: m }; }), '');
+    initCombobox('comboGuru', 'fGuru', Object.keys(TEACHER_MAP).map(function(k) { return { value: k, label: formatGuru(k) }; }).sort(function(a,b){return a.label.localeCompare(b.label,'id');}), '');
+    initCombobox('comboStatusMengajar', 'fStatusMengajar', STATUS_MENGAJAR_LIST.map(function(s) { return { value: s, label: s }; }), 'Negeri');
+    initCombobox('comboHari', 'fHari', HARI_LIST.map(function(h) { return { value: h, label: h }; }), '');
+    initCombobox('comboStatus', 'fStatus', STATUS_LIST.map(function(s) { return { value: s, label: s }; }), 'sudah input');
+    initCombobox('comboModalGuru', 'fModalGuru', Object.keys(TEACHER_MAP).map(function(k) { return { value: k, label: formatGuru(k) }; }).sort(function(a,b){return a.label.localeCompare(b.label,'id');}), '', { allowFreeText: true });
+
+    applyTheme(localStorage.getItem(THEME_KEY) || 'royal');
+    loadLocalCache(); buildFilterDropdowns(); render();
+    pullFromCloud(true);
+    setInterval(async function() { await flushQueue(); await pullFromCloud(true); }, POLL_MS);
+  </script>
+</body>
+</html>
