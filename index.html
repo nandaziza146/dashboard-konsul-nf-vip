@@ -1,96 +1,499 @@
-const SPREADSHEET_ID = '1BVwt6x40KhYHw-lgf6GiRiTkdvnRq9_vs1IWLsKyZyM';
-const SHEET_NAME = 'Sesi';
-const HEADERS = [
-  'id', 'tanggal', 'hari', 'jam', 'nama', 'kelas',
-  'kodeKelas', 'mapel', 'pengajar', 'statusMengajar', 'status'
-];
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Konsul NF VIP – Nurul Fikri</title>
+  <style>
+    :root {
+      --nf-blue: #1d4ed8; --nf-blue-dark: #0b1f4b; --nf-blue-mid: #1e3a8a; --nf-accent: #06b6d4;
+      --nf-gold: #f59e0b; --nf-gold-bright: #fbbf24; --nf-gold-dark: #b45309;
+      --nf-gold-soft: #fffbeb; --nf-bg: #eef3fb;
+      --nf-bg-grad: radial-gradient(circle at 12% 8%, rgba(29, 78, 216, 0.14), transparent 36%),
+                    radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.14), transparent 34%),
+                    radial-gradient(circle at 50% 100%, rgba(245, 158, 11, 0.12), transparent 42%);
+      --nf-card: rgba(255, 255, 255, 0.94); --nf-border: #dbe5f4; --nf-text: #0f172a;
+      --nf-muted: #556987; --nf-ok: #059669; --nf-ok-soft: #ecfdf5; --nf-swasta: #7c3aed;
+      --nf-swasta-soft: #f5f3ff; --nf-warn: #d97706; --nf-warn-soft: #fffbeb;
+      --nf-danger: #dc2626; --nf-danger-soft: #fef2f2;
+      --nf-hero-grad: linear-gradient(125deg, #09183a 0%, #16377a 52%, #1d4ed8 100%);
+      --nf-thead: #eff5ff; --nf-hover: #f5f9ff;
+      --nf-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+    body[data-theme="emerald"] {
+      --nf-blue: #047857; --nf-blue-dark: #063729; --nf-blue-mid: #065f46; --nf-accent: #10b981;
+      --nf-bg: #edf7f3;
+      --nf-bg-grad: radial-gradient(circle at 10% 10%, rgba(16, 185, 129, 0.15), transparent 36%),
+                    radial-gradient(circle at 90% 15%, rgba(245, 158, 11, 0.14), transparent 34%);
+      --nf-border: #cde7dc; --nf-hero-grad: linear-gradient(125deg, #052e22 0%, #065f46 52%, #059669 100%);
+      --nf-thead: #eaf8f2; --nf-hover: #f2fbf7;
+    }
+    body[data-theme="neon"] {
+      --nf-blue: #38bdf8; --nf-blue-dark: #050b18; --nf-blue-mid: #0f172a; --nf-accent: #22d3ee;
+      --nf-gold: #f59e0b; --nf-gold-bright: #fbbf24; --nf-gold-dark: #fbbf24; --nf-gold-soft: rgba(245, 158, 11, 0.16);
+      --nf-bg: #060d1f;
+      --nf-bg-grad: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.2), transparent 38%),
+                    radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.18), transparent 36%),
+                    radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.14), transparent 40%);
+      --nf-card: rgba(15, 23, 42, 0.88); --nf-border: #1e293b; --nf-text: #f1f5f9; --nf-muted: #94a3b8;
+      --nf-ok: #34d399; --nf-ok-soft: rgba(16, 185, 129, 0.16); --nf-swasta: #c084fc;
+      --nf-swasta-soft: rgba(168, 85, 247, 0.18); --nf-warn: #fbbf24; --nf-warn-soft: rgba(245, 158, 11, 0.16);
+      --nf-danger: #f87171; --nf-danger-soft: rgba(239, 68, 68, 0.16);
+      --nf-hero-grad: linear-gradient(125deg, #030712 0%, #0f172a 50%, #1e1b4b 100%);
+      --nf-thead: #111c35; --nf-hover: #162342; --nf-shadow: 0 14px 34px rgba(2, 6, 23, 0.55);
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background-color: var(--nf-bg); background-image: var(--nf-bg-grad); color: var(--nf-text); }
+    .wrap { max-width: 1220px; margin: 22px auto; padding: 0 16px 40px; }
+    .hero {
+      background: var(--nf-hero-grad); color: #fff; border-radius: 18px; padding: 20px 24px;
+      box-shadow: 0 16px 36px rgba(11, 31, 75, 0.22); position: relative; overflow: hidden;
+    }
+    .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand-tag {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18); border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--nf-gold-bright); font-size: 11px; font-weight: 800; letter-spacing: 0.6px; margin-bottom: 6px;
+    }
+    .hero h1 { margin: 0; font-size: 22px; font-weight: 800; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .theme-switch {
+      display: inline-flex; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px; padding: 3px; gap: 3px;
+    }
+    .theme-btn {
+      background: transparent; color: rgba(255, 255, 255, 0.85); border: none; padding: 6px 10px;
+      border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .theme-btn.active { background: #fff; color: #0b1f4b; }
+    .sync-bar {
+      margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2); display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 8px; font-size: 12.5px;
+    }
+    .pill-sync {
+      padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 11.5px;
+      background: rgba(251, 191, 36, 0.22); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .pill-sync.ok { background: rgba(16, 185, 129, 0.24); color: #a7f3d0; border-color: rgba(16, 185, 129, 0.5); }
+    .pill-sync.err { background: rgba(239, 68, 68, 0.26); color: #fecaca; border-color: rgba(239, 68, 68, 0.5); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 18px 0; }
+    .card {
+      background: var(--nf-card); border: 1px solid var(--nf-border); border-radius: 15px; padding: 16px 18px;
+      box-shadow: var(--nf-shadow);
+    }
+    .card .lbl { font-size: 11.5px; color: var(--nf-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    .card .val { font-size: 27px; font-weight: 800; color: var(--nf-blue); margin-top: 4px; }
+    .card .sub { font-size: 12px; color: var(--nf-muted); margin-top: 2px; }
+    .panel {
+      background: var(--nf-card); border: 1px solid var(--nf-border); border-radius: 16px;
+      padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--nf-shadow);
+    }
+    .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .panel h2 { margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .panel h2::before {
+      content: ""; width: 5px; height: 18px; border-radius: 4px;
+      background: linear-gradient(180deg, var(--nf-gold), var(--nf-blue)); display: inline-block;
+    }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; align-items: end; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--nf-muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--nf-border); border-radius: 10px;
+      font-size: 13.5px; background: var(--nf-card); color: var(--nf-text);
+    }
+    input[readonly] { background: var(--nf-thead); font-weight: 700; color: var(--nf-blue); }
+    button { border: none; border-radius: 10px; padding: 9px 15px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: linear-gradient(135deg, var(--nf-blue), var(--nf-blue-mid)); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, var(--nf-gold-bright), var(--nf-gold)); color: #0f172a; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.92); color: #0b1f4b; border: 1px solid rgba(255, 255, 255, 0.5); }
+    .btn-outline { background: var(--nf-card); color: var(--nf-text); border: 1px solid var(--nf-border); }
+    .btn-danger { background: var(--nf-danger-soft); color: var(--nf-danger); border: 1px solid rgba(220, 38, 38, 0.25); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filters select, .filters input { width: auto; min-width: 150px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--nf-border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: var(--nf-thead); color: var(--nf-text); text-align: left; font-weight: 700;
+      padding: 10px 12px; border-bottom: 1px solid var(--nf-border); white-space: nowrap;
+    }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--nf-border); vertical-align: middle; }
+    tr:hover td { background: var(--nf-hover); }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .b-ok { background: var(--nf-ok-soft); color: var(--nf-ok); }
+    .b-warn { background: var(--nf-warn-soft); color: var(--nf-warn); }
+    .b-negeri { background: rgba(29, 78, 216, 0.12); color: var(--nf-blue); }
+    .b-swasta { background: var(--nf-swasta-soft); color: var(--nf-swasta); }
+    .b-kelas { background: var(--nf-gold-soft); color: var(--nf-gold-dark); border: 1px solid rgba(245, 158, 11, 0.35); font-weight: 800; }
+    .actions { display: flex; gap: 6px; white-space: nowrap; }
+    .empty { text-align: center; padding: 26px; color: var(--nf-muted); }
+  </style>
+</head>
+<body data-theme="royal">
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="brand-tag">BIMBEL NURUL FIKRI • NF VIP</div>
+          <h1>Dashboard Konsultasi NF VIP</h1>
+        </div>
+        <div class="hero-actions">
+          <div class="theme-switch">
+            <button type="button" class="theme-btn active" data-set-theme="royal">Royal VIP</button>
+            <button type="button" class="theme-btn" data-set-theme="emerald">Emerald</button>
+            <button type="button" class="theme-btn" data-set-theme="neon">Neon</button>
+          </div>
+          <button type="button" class="btn-ghost" id="btnSyncNow">Sync Sekarang</button>
+          <button type="button" class="btn-gold" id="btnExport">Export CSV</button>
+          <button type="button" class="btn-danger" id="btnReset">Hapus Semua</button>
+        </div>
+      </div>
+      <div class="sync-bar">
+        <span id="syncText">Menghubungkan ke database bersama...</span>
+        <span class="pill-sync" id="syncBadge">Menghubungkan...</span>
+      </div>
+    </div>
 
-function getSheet_() {
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  let sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) {
-    sh = ss.insertSheet(SHEET_NAME);
-    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
-  } else if (sh.getLastRow() === 0) {
-    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
-  }
-  return sh;
-}
+    <div class="cards">
+      <div class="card">
+        <div class="lbl">Total Sesi (All-Time)</div>
+        <div class="val" id="statAll">0</div>
+        <div class="sub">Tersimpan di Google Sheet</div>
+      </div>
+      <div class="card">
+        <div class="lbl">Sesi (Filter Aktif)</div>
+        <div class="val" id="statFiltered">0</div>
+        <div class="sub" id="statFilterDesc">Semua filter</div>
+      </div>
+      <div class="card">
+        <div class="lbl">Pengajar Aktif</div>
+        <div class="val" id="statPengajar">0</div>
+        <div class="sub">Berdasarkan sesi terfilter</div>
+      </div>
+      <div class="card">
+        <div class="lbl">Sudah Input (Filter)</div>
+        <div class="val" id="statSudah">0</div>
+        <div class="sub">Sesi tercatat masuk</div>
+      </div>
+    </div>
 
-function jsonOut_(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+    <div class="panel">
+      <div class="panel-head"><h2>Input Konsul Baru</h2></div>
+      <form id="formKonsul" class="grid-form">
+        <div class="field">
+          <label>Nama Siswa</label>
+          <input type="text" id="fNama" list="listSiswa" placeholder="Ketik atau pilih nama siswa..." required />
+          <datalist id="listSiswa"></datalist>
+        </div>
+        <div class="field">
+          <label>Kelas</label>
+          <input type="text" id="fKelas" placeholder="Contoh: 12 SMA" />
+        </div>
+        <div class="field">
+          <label>Kode Kelas</label>
+          <input type="text" id="fKodeKelas" placeholder="Contoh: VIP-01" />
+        </div>
+        <div class="field">
+          <label>Mata Pelajaran</label>
+          <input type="text" id="fMapel" list="listMapel" placeholder="Matematika, Fisika, UTBK..." required />
+          <datalist id="listMapel">
+            <option value="Matematika"></option><option value="Fisika"></option><option value="Kimia"></option>
+            <option value="Biologi"></option><option value="Bahasa Indonesia"></option><option value="Bahasa Inggris"></option>
+            <option value="Ekonomi"></option><option value="Geografi"></option><option value="Sosiologi"></option><option value="UTBK / SNBT"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label>Nama Pengajar</label>
+          <input type="text" id="fPengajar" list="listPengajar" placeholder="Ketik nama atau kode..." required />
+          <datalist id="listPengajar"></datalist>
+        </div>
+        <div class="field">
+          <label>Status Mengajar</label>
+          <select id="fStatusMengajar">
+            <option value="Negeri">Negeri</option>
+            <option value="Swasta">Swasta</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tanggal</label>
+          <input type="date" id="fTanggal" required />
+        </div>
+        <div class="field">
+          <label>Hari (Otomatis)</label>
+          <input type="text" id="fHari" readonly placeholder="-" />
+        </div>
+        <div class="field">
+          <label>Jam</label>
+          <input type="time" id="fJam" required />
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <select id="fStatus">
+            <option value="Sudah input">Sudah input</option>
+            <option value="Belum input">Belum input</option>
+          </select>
+        </div>
+        <div class="field">
+          <button type="submit" class="btn-primary" style="width:100%;">Simpan ke Dashboard</button>
+        </div>
+      </form>
+    </div>
 
-function doGet() {
-  try {
-    const sh = getSheet_();
-    const lastRow = sh.getLastRow();
-    if (lastRow < 2) return jsonOut_({ ok: true, rows: [] });
-    const values = sh.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
-    const rows = values
-      .filter(r => String(r[0] || '').trim() !== '')
-      .map(r => {
-        const obj = {};
-        HEADERS.forEach((h, i) => { obj[h] = String(r[i] ?? ''); });
-        return obj;
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Rekap Pengajar</h2>
+        <div class="filters">
+          <select id="fltBulan"><option value="">Semua Bulan</option></select>
+          <select id="fltPengajar"><option value="">Semua Pengajar</option></select>
+          <select id="fltStatusMengajar">
+            <option value="">Semua Status Mengajar</option>
+            <option value="Negeri">Negeri</option>
+            <option value="Swasta">Swasta</option>
+          </select>
+          <select id="fltStatus">
+            <option value="">Semua Status</option>
+            <option value="Sudah input">Sudah input</option>
+            <option value="Belum input">Belum input</option>
+          </select>
+          <button type="button" class="btn-outline btn-sm" id="btnClearFilter">Reset Filter</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Nama Pengajar</th><th>Negeri</th><th>Swasta</th><th>Sudah Input</th><th>Belum Input</th><th>Total Keseluruhan</th></tr>
+          </thead>
+          <tbody id="tbodyRekap"><tr><td colspan="6" class="empty">Belum ada data sesi.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Daftar Sesi Konsul</h2>
+        <input type="text" id="fltSearch" placeholder="Cari siswa, mapel, pengajar..." style="max-width:260px;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th><th>Hari</th><th>Jam</th><th>Nama Siswa</th><th>Kelas</th><th>Kode Kelas</th>
+              <th>Mata Pelajaran</th><th>Pengajar</th><th>Status Mengajar</th><th>Status</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodySesi"><tr><td colspan="11" class="empty">Memuat data dari server...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SYNC_URL = "https://script.google.com/macros/s/AKfycbzgtV8E-Ee0GRz1aapvH3GLlYEELwEqDXbpwBqOPkWm_gFmGZv2n1pKPMyIV19rJu6e/exec";
+    const CACHE_KEY = "nf_vip_sesi_cache_v1";
+    const HARI_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    let rows = [];
+
+    function setSyncState(type, badgeText, detailText) {
+      const b = document.getElementById("syncBadge");
+      const t = document.getElementById("syncText");
+      b.className = "pill-sync" + (type ? " " + type : "");
+      b.textContent = badgeText;
+      if (detailText) t.textContent = detailText;
+    }
+
+    function getHari(tgl) {
+      if (!tgl) return "";
+      const [y, m, d] = tgl.split("-").map(Number);
+      if (!y || !m || !d) return "";
+      return HARI_ID[new Date(y, m - 1, d).getDay()] || "";
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&","<":"<",">":">",'"':""","'":"'" }[c]));
+    }
+
+    async function loadFromCloud(silent = false) {
+      if (!silent) setSyncState("", "Menghubungkan...", "Mengambil data terbaru dari Google Sheet...");
+      try {
+        const res = await fetch(SYNC_URL + "?t=" + Date.now(), { method: "GET", redirect: "follow" });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Gagal membaca sheet");
+        rows = Array.isArray(json.rows) ? json.rows : [];
+        localStorage.setItem(CACHE_KEY, JSON.stringify(rows));
+        const jamSync = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        setSyncState("ok", "Terhubung • " + rows.length + " sesi", "Sinkron real-time aktif • Terakhir update " + jamSync);
+        refreshFilters();
+        renderAll();
+      } catch (err) {
+        try { rows = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]"); } catch (_) { rows = []; }
+        setSyncState("err", "Offline / Gagal Sync", "Gagal terhubung ke server (" + err.message + ")");
+        refreshFilters();
+        renderAll();
+      }
+    }
+
+    async function postAction(payload) {
+      setSyncState("", "Menyimpan...", "Mengirim perubahan ke Google Sheet...");
+      const res = await fetch(SYNC_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
       });
-    return jsonOut_({ ok: true, rows: rows });
-  } catch (err) {
-    return jsonOut_({ ok: false, error: String(err) });
-  }
-}
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal menyimpan");
+      await loadFromCloud(true);
+    }
 
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-  try {
-    const sh = getSheet_();
-    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
-    const payload = JSON.parse(raw);
-    const action = payload.action;
-
-    if (action === 'upsert') {
-      const row = payload.row || {};
-      const id = String(row.id || '').trim();
-      if (!id) return jsonOut_({ ok: false, error: 'Missing id' });
-      const values = HEADERS.map(h => row[h] ?? '');
-      const lastRow = sh.getLastRow();
-      let foundRow = -1;
-      if (lastRow >= 2) {
-        const ids = sh.getRange(2, 1, lastRow - 1, 1).getValues();
-        for (let i = 0; i < ids.length; i++) {
-          if (String(ids[i][0]).trim() === id) { foundRow = i + 2; break; }
+    function getFilteredRows() {
+      const b = document.getElementById("fltBulan").value;
+      const p = document.getElementById("fltPengajar").value;
+      const sm = document.getElementById("fltStatusMengajar").value;
+      const st = document.getElementById("fltStatus").value;
+      const q = document.getElementById("fltSearch").value.trim().toLowerCase();
+      return rows.filter(r => {
+        if (b && !String(r.tanggal || "").startsWith(b)) return false;
+        if (p && r.pengajar !== p) return false;
+        if (sm && r.statusMengajar !== sm) return false;
+        if (st && r.status !== st) return false;
+        if (q) {
+          const hay = [r.nama, r.kelas, r.kodeKelas, r.mapel, r.pengajar, r.tanggal, r.hari].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
         }
+        return true;
+      });
+    }
+
+    function refreshFilters() {
+      const bulanSet = new Set(), pengajarSet = new Set(), siswaSet = new Set();
+      rows.forEach(r => {
+        if (r.tanggal && r.tanggal.length >= 7) bulanSet.add(r.tanggal.slice(0, 7));
+        if (r.pengajar) pengajarSet.add(r.pengajar);
+        if (r.nama) siswaSet.add(r.nama);
+      });
+      const selB = document.getElementById("fltBulan"), curB = selB.value;
+      selB.innerHTML = '<option value="">Semua Bulan</option>' + [...bulanSet].sort().reverse().map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
+      selB.value = curB;
+
+      const selP = document.getElementById("fltPengajar"), curP = selP.value;
+      selP.innerHTML = '<option value="">Semua Pengajar</option>' + [...pengajarSet].sort().map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+      selP.value = curP;
+
+      document.getElementById("listPengajar").innerHTML = [...pengajarSet].sort().map(p => `<option value="${esc(p)}"></option>`).join("");
+      document.getElementById("listSiswa").innerHTML = [...siswaSet].sort().map(s => `<option value="${esc(s)}"></option>`).join("");
+    }
+
+    function renderAll() {
+      const filtered = getFilteredRows();
+      document.getElementById("statAll").textContent = rows.length;
+      document.getElementById("statFiltered").textContent = filtered.length;
+      document.getElementById("statPengajar").textContent = new Set(filtered.map(r => r.pengajar).filter(Boolean)).size;
+      document.getElementById("statSudah").textContent = filtered.filter(r => r.status === "Sudah input").length;
+
+      // Rekap Pengajar
+      const mapP = {};
+      filtered.forEach(r => {
+        const key = r.pengajar || "(Tanpa Nama)";
+        if (!mapP[key]) mapP[key] = { negeri: 0, swasta: 0, sudah: 0, belum: 0, total: 0 };
+        if (r.statusMengajar === "Negeri") mapP[key].negeri++; else mapP[key].swasta++;
+        if (r.status === "Sudah input") mapP[key].sudah++; else mapP[key].belum++;
+        mapP[key].total++;
+      });
+      const keysP = Object.keys(mapP).sort((a, b) => mapP[b].total - mapP[a].total);
+      document.getElementById("tbodyRekap").innerHTML = keysP.length
+        ? keysP.map(k => `<tr><td><strong>${esc(k)}</strong></td><td>${mapP[k].negeri}</td><td>${mapP[k].swasta}</td><td>${mapP[k].sudah}</td><td>${mapP[k].belum}</td><td><strong>${mapP[k].total}</strong></td></tr>`).join("")
+        : '<tr><td colspan="6" class="empty">Belum ada data pada filter ini.</td></tr>';
+
+      // Daftar Sesi
+      const sorted = [...filtered].sort((a, b) => (b.tanggal + " " + b.jam).localeCompare(a.tanggal + " " + a.jam));
+      document.getElementById("tbodySesi").innerHTML = sorted.length
+        ? sorted.map(r => `<tr>
+            <td>${esc(r.tanggal)}</td><td>${esc(r.hari)}</td><td>${esc(r.jam)}</td>
+            <td><strong>${esc(r.nama)}</strong></td><td>${esc(r.kelas)}</td>
+            <td>${r.kodeKelas ? `<span class="badge b-kelas">${esc(r.kodeKelas)}</span>` : "-"}</td>
+            <td>${esc(r.mapel)}</td><td>${esc(r.pengajar)}</td>
+            <td><span class="badge ${r.statusMengajar === "Negeri" ? "b-negeri" : "b-swasta"}">${esc(r.statusMengajar)}</span></td>
+            <td><span class="badge ${r.status === "Sudah input" ? "b-ok" : "b-warn"}">${esc(r.status)}</span></td>
+            <td class="actions">
+              <button type="button" class="btn-outline btn-sm" onclick="toggleStatus('${esc(r.id)}')">Ubah Status</button>
+              <button type="button" class="btn-danger btn-sm" onclick="hapusSesi('${esc(r.id)}')">Hapus</button>
+            </td>
+          </tr>`).join("")
+        : '<tr><td colspan="11" class="empty">Belum ada sesi konsul tercatat.</td></tr>';
+    }
+
+    async function toggleStatus(id) {
+      const item = rows.find(r => r.id === id);
+      if (!item) return;
+      const updated = { ...item, status: item.status === "Sudah input" ? "Belum input" : "Sudah input" };
+      try { await postAction({ action: "upsert", row: updated }); } catch (e) { alert("Gagal ubah status: " + e.message); }
+    }
+
+    async function hapusSesi(id) {
+      if (!confirm("Hapus sesi ini dari database bersama?")) return;
+      try { await postAction({ action: "delete", id }); } catch (e) { alert("Gagal hapus: " + e.message); }
+    }
+
+    document.getElementById("fTanggal").addEventListener("change", e => {
+      document.getElementById("fHari").value = getHari(e.target.value);
+    });
+
+    document.getElementById("formKonsul").addEventListener("submit", async e => {
+      e.preventDefault();
+      const tgl = document.getElementById("fTanggal").value;
+      const row = {
+        id: "SESI-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(),
+        tanggal: tgl,
+        hari: getHari(tgl),
+        jam: document.getElementById("fJam").value,
+        nama: document.getElementById("fNama").value.trim(),
+        kelas: document.getElementById("fKelas").value.trim(),
+        kodeKelas: document.getElementById("fKodeKelas").value.trim(),
+        mapel: document.getElementById("fMapel").value.trim(),
+        pengajar: document.getElementById("fPengajar").value.trim(),
+        statusMengajar: document.getElementById("fStatusMengajar").value,
+        status: document.getElementById("fStatus").value
+      };
+      try {
+        await postAction({ action: "upsert", row });
+        document.getElementById("fNama").value = "";
+        document.getElementById("fMapel").value = "";
+      } catch (err) {
+        alert("Gagal menyimpan sesi: " + err.message);
       }
-      if (foundRow > 0) sh.getRange(foundRow, 1, 1, HEADERS.length).setValues([values]);
-      else sh.appendRow(values);
-      return jsonOut_({ ok: true, action: 'upsert', id: id });
-    }
+    });
 
-    if (action === 'delete') {
-      const id = String(payload.id || '').trim();
-      const lastRow = sh.getLastRow();
-      if (lastRow >= 2) {
-        const ids = sh.getRange(2, 1, lastRow - 1, 1).getValues();
-        for (let i = ids.length - 1; i >= 0; i--) {
-          if (String(ids[i][0]).trim() === id) sh.deleteRow(i + 2);
-        }
-      }
-      return jsonOut_({ ok: true, action: 'delete', id: id });
-    }
+    document.getElementById("btnSyncNow").addEventListener("click", () => loadFromCloud(false));
+    document.getElementById("btnReset").addEventListener("click", async () => {
+      if (!confirm("Yakin hapus SEMUA data sesi di Google Sheet?")) return;
+      try { await postAction({ action: "clear" }); } catch (e) { alert("Gagal reset: " + e.message); }
+    });
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const headers = ["id","tanggal","hari","jam","nama","kelas","kodeKelas","mapel","pengajar","statusMengajar","status"];
+      const csv = [headers.join(",")].concat(getFilteredRows().map(r => headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","))).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "rekap-konsul-nf-vip.csv";
+      a.click();
+    });
+    ["fltBulan","fltPengajar","fltStatusMengajar","fltStatus"].forEach(id => document.getElementById(id).addEventListener("change", renderAll));
+    document.getElementById("fltSearch").addEventListener("input", renderAll);
+    document.getElementById("btnClearFilter").addEventListener("click", () => {
+      ["fltBulan","fltPengajar","fltStatusMengajar","fltStatus","fltSearch"].forEach(id => document.getElementById(id).value = "");
+      renderAll();
+    });
+    document.querySelectorAll(".theme-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.body.setAttribute("data-theme", btn.dataset.setTheme);
+    }));
 
-    if (action === 'clear') {
-      const lastRow = sh.getLastRow();
-      if (lastRow >= 2) sh.deleteRows(2, lastRow - 1);
-      return jsonOut_({ ok: true, action: 'clear' });
-    }
-
-    return jsonOut_({ ok: false, error: 'Unknown action' });
-  } catch (err) {
-    return jsonOut_({ ok: false, error: String(err) });
-  } finally {
-    lock.releaseLock();
-  }
-}
+    // Init tanggal hari ini & auto-sync tiap 20 detik
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("fTanggal").value = today;
+    document.getElementById("fHari").value = getHari(today);
+    loadFromCloud(false);
+    setInterval(() => loadFromCloud(true), 20000);
+  </script>
+</body>
+</html>
