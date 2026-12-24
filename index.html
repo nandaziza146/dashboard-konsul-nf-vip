@@ -140,7 +140,7 @@
       </div>
       <div class="status-pill">
         <span id="statusBox">Memuat data...</span>
-        <span id="syncBadge" class="sync-tag offline">Menghubungkan...</span>
+        <span id="syncBadge" class="sync-tag offline">Lokal / Belum diset</span>
       </div>
     </div>
 
@@ -199,7 +199,8 @@
   </div>
 
   <script>
-    var SYNC_URL = 'https://script.google.com/macros/s/AKfycbzgtV8E-Ee0GRz1aapvH3GLlYEELwEqDXbpwBqOPkWm_gFmGZv2n1pKPMyIV19rJu6e/exec";
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT KAMU
+    var SYNC_URL = '';
     var POLL_MS = 10000;
 
     var STORAGE_KEY = 'nf_vip_konsul_rows_v10';
@@ -710,6 +711,7 @@
       if (!q.length) return;
       isSyncing = true;
       try {
+        var remaining = [];
         for (var i = 0; i < q.length; i++) {
           var res = await fetch(SYNC_URL, {
             method: 'POST',
@@ -718,7 +720,7 @@
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);
         }
-        writeQueue([]);
+        writeQueue(remaining);
         setSyncBadge(true, 'Live Sync • Sheets');
       } catch (e) {
         setSyncBadge(false, 'Antre Offline (' + readQueue().length + ')');
