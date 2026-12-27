@@ -243,7 +243,21 @@
       <div class="panel-head">
         <h2>Rekap Pengajar</h2>
         <div class="filters">
-          <select id="fltBulan"><option value="">Semua Bulan</option></select>
+          <select id="fltBulan">
+            <option value="">Semua Bulan</option>
+            <option value="01">Januari</option>
+            <option value="02">Februari</option>
+            <option value="03">Maret</option>
+            <option value="04">April</option>
+            <option value="05">Mei</option>
+            <option value="06">Juni</option>
+            <option value="07">Juli</option>
+            <option value="08">Agustus</option>
+            <option value="09">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
           <select id="fltPengajar"><option value="">Semua Pengajar</option></select>
           <select id="fltStatusMengajar">
             <option value="">Semua Status Mengajar</option>
@@ -296,19 +310,19 @@
     const POLL_MS = 12000;
     const HARI_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
-    const BULAN_2027 = [
-      { value: "2027-01", label: "Januari 2027" },
-      { value: "2027-02", label: "Februari 2027" },
-      { value: "2027-03", label: "Maret 2027" },
-      { value: "2027-04", label: "April 2027" },
-      { value: "2027-05", label: "Mei 2027" },
-      { value: "2027-06", label: "Juni 2027" },
-      { value: "2027-07", label: "Juli 2027" },
-      { value: "2027-08", label: "Agustus 2027" },
-      { value: "2027-09", label: "September 2027" },
-      { value: "2027-10", label: "Oktober 2027" },
-      { value: "2027-11", label: "November 2027" },
-      { value: "2027-12", label: "Desember 2027" }
+    const BULAN_LIST = [
+      { value: "01", label: "Januari" },
+      { value: "02", label: "Februari" },
+      { value: "03", label: "Maret" },
+      { value: "04", label: "April" },
+      { value: "05", label: "Mei" },
+      { value: "06", label: "Juni" },
+      { value: "07", label: "Juli" },
+      { value: "08", label: "Agustus" },
+      { value: "09", label: "September" },
+      { value: "10", label: "Oktober" },
+      { value: "11", label: "November" },
+      { value: "12", label: "Desember" }
     ];
 
     let rows = [];
@@ -343,6 +357,15 @@
       const [y, m, d] = tgl.split("-").map(Number);
       if (!y || !m || !d) return "";
       return HARI_ID[new Date(y, m - 1, d).getDay()] || "";
+    }
+
+    function extractMonth(tgl) {
+      const s = String(tgl || "").trim();
+      const isoMatch = s.match(/^\d{4}-(\d{2})-/);
+      if (isoMatch) return isoMatch[1];
+      const dmyMatch = s.match(/^\d{1,2}\/(\d{1,2})\/\d{4}$/);
+      if (dmyMatch) return dmyMatch[1].padStart(2, "0");
+      return "";
     }
 
     function esc(s) {
@@ -520,7 +543,7 @@
       const st = document.getElementById("fltStatus").value;
       const q = document.getElementById("fltSearch").value.trim().toLowerCase();
       return rows.filter(r => {
-        if (b && !String(r.tanggal || "").startsWith(b)) return false;
+        if (b && extractMonth(r.tanggal) !== b) return false;
         if (p && r.pengajar !== p) return false;
         if (sm && r.statusMengajar !== sm) return false;
         if (st && r.status !== st) return false;
@@ -533,28 +556,19 @@
     }
 
     function refreshFilters() {
-      const extraBulan = new Set();
       const pengajarSet = new Set();
       const siswaSet = new Set();
 
       rows.forEach(r => {
-        const ym = String(r.tanggal || "").slice(0, 7);
-        if (/^\d{4}-\d{2}$/.test(ym) && !BULAN_2027.some(b => b.value === ym)) {
-          extraBulan.add(ym);
-        }
         if (r.pengajar) pengajarSet.add(r.pengajar);
         if (r.nama) siswaSet.add(r.nama);
       });
 
       const selB = document.getElementById("fltBulan");
       const curB = selB.value;
-      const bulanOptions = [
-        ...BULAN_2027,
-        ...[...extraBulan].sort().reverse().map(ym => ({ value: ym, label: ym }))
-      ];
       selB.innerHTML =
         '<option value="">Semua Bulan</option>' +
-        bulanOptions.map(b => `<option value="${esc(b.value)}">${esc(b.label)}</option>`).join("");
+        BULAN_LIST.map(m => `<option value="${m.value}">${m.label}</option>`).join("");
       if (curB && [...selB.options].some(o => o.value === curB)) selB.value = curB;
 
       const selP = document.getElementById("fltPengajar");
@@ -579,8 +593,9 @@
       const pVal = document.getElementById("fltPengajar").value;
       const smVal = document.getElementById("fltStatusMengajar").value;
       const stVal = document.getElementById("fltStatus").value;
+      const bulanLabel = BULAN_LIST.find(m => m.value === bVal)?.label || "Semua bulan";
       document.getElementById("statFilterDesc").textContent = [
-        bVal || "Semua bulan",
+        bulanLabel,
         smVal || "Negeri & Swasta",
         stVal || "Semua status",
         pVal || "Semua pengajar"
